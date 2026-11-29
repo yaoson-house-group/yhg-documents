@@ -15,79 +15,84 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE   outil de chantier : net, robuste, gros boutons, rien d'inutile
-   IDEA    le classeur de chantier : panneau béton en tête, intercalaires par type de document
-   PICTURE la liste des documents elle-même, avec les étiquettes de format (PDF, XLSX, DWG)
+   IDEA    le classeur de chantier : panneau béton en tête, chemises de dossiers, étiquettes de format
+   PICTURE la liste des dossiers et documents elle-même ; la visionneuse plein écran pour lire un plan
    COLOUR  blanc, noir, plans béton #d8d8d4, jaune sécurité #ffe600 sur le seul bouton Déposer
    TYPE    Hanken Grotesk 700 + Hanken Grotesk, repli system-ui (fonctionne hors ligne)
-   LAYOUT  une colonne de 760 px au plus ; sur téléphone, barre « Déposer » collée en bas */
+   LAYOUT  une colonne de 760 px au plus ; sur téléphone, barre d'actions collée en bas */
 :root{color-scheme:light;--bg:#ffffff;--ink:#111111;--mute:#55554f;--beton:#d8d8d4;--panneau:#f1f1ee;--trait:#c9c9c4;--jaune:#ffe600;--rouge:#b3261e;--ok:#1d6b3a}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1a1a19;--ink:#f2f2ef;--mute:#b4b4ad;--beton:#2c2c2a;--panneau:#232322;--trait:#3a3a37;--rouge:#ff8a80;--ok:#7bd59a}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1a1a19;--ink:#f2f2ef;--mute:#b4b4ad;--beton:#2c2c2a;--panneau:#232322;--trait:#3a3a37;--rouge:#ff8a80;--ok:#7bd59a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
-h1,h2,p{margin:0}
+h1,h2,h3,p{margin:0}
 .band{background:var(--beton);padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
-.wrap{max-width:760px;margin:0 auto;padding:20px 16px 120px}
-.head{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
-.head h1{font-size:26px;line-height:1.1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
-.head p{color:var(--mute);font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 132px}
+.head{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+.head h1{font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:700;overflow-wrap:anywhere}
+.head p{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .head .titre{flex:1}
 .logo{flex:none;display:block;border-radius:10px}
 .login .head{flex-direction:column;align-items:flex-start;gap:16px;padding:24px 0 12px}
 .login .head h1{font-size:40px;line-height:1.05}
-.login .head p{font-size:16px}
+.login .head p{font-size:16px;white-space:normal}
 .panel{background:var(--panneau);border:1px solid var(--trait);border-radius:14px;padding:20px}
 form.panel{display:grid;gap:8px}
-form h2,.wrap>h2{font-size:22px;letter-spacing:-.01em;margin-bottom:6px}
+h2{font-size:22px;letter-spacing:-.01em;line-height:1.2}
+.section{font-size:15px;font-weight:700;color:var(--mute);margin:22px 0 8px}
 label{font-weight:500;font-size:15px}
-input[type=text],input[type=password],input[type=search]{width:100%;height:50px;border:1px solid var(--trait);border-radius:10px;background:var(--bg);padding:0 14px;font-size:17px}
+input[type=text],input[type=password],input[type=search],input[type=tel]{width:100%;height:50px;border:1px solid var(--trait);border-radius:10px;background:var(--bg);padding:0 14px;font-size:17px}
+input[readonly]{background:var(--panneau);color:var(--mute)}
 input:focus-visible,button:focus-visible,.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:disabled{opacity:.45;cursor:default}
 .noir{background:var(--ink);color:var(--bg)}
 .jaune{background:var(--jaune);color:#111;border-color:#111}
 .ico{width:46px;height:46px;flex:none;display:inline-grid;place-items:center;border:0;border-radius:10px;background:transparent;cursor:pointer}
 .ico:hover{background:var(--panneau)}
-.ico svg,.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico svg,.btn svg,.ext svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ico[aria-busy=true]{animation:clignote 1s infinite}
 .err{color:var(--rouge);font-size:15px;min-height:1.5em}
 .note{color:var(--mute);font-size:14px}
-.cartes{display:grid;gap:12px;margin-top:8px;padding:0;list-style:none}
-.carte{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:18px;border:1px solid var(--trait);border-radius:14px;background:var(--bg);cursor:pointer}
+.cartes{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.carte{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:16px 18px;border:1px solid var(--trait);border-radius:14px;background:var(--bg);cursor:pointer}
 .carte:hover{border-color:var(--ink)}
-.carte b{font-size:20px;line-height:1.2;letter-spacing:-.01em}
+.carte b{font-size:19px;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
 .carte span{grid-column:1;color:var(--mute);font-size:14px}
-.carte svg{grid-row:1/3;grid-column:2;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;transform:rotate(180deg)}
-.pastille{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;vertical-align:2px;margin-right:4px}
-.onglets{display:flex;gap:6px;overflow-x:auto;padding:14px 16px 0;max-width:760px;margin:0 auto;scrollbar-width:none}
-.onglets::-webkit-scrollbar{display:none}
-.onglet{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--trait);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panneau);font-weight:500;cursor:pointer;white-space:nowrap}
-.onglet[aria-selected=true]{background:var(--bg);border-color:var(--ink);font-weight:700;position:relative;top:1px}
-.onglet small{color:var(--mute);font-size:13px;margin-left:4px}
-.feuille{border-top:1px solid var(--ink)}
-.recherche{margin:16px 0 8px}
-.liste{list-style:none;margin:0;padding:0}
-.fic{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--trait)}
-.ext{width:52px;height:60px;display:grid;place-items:end center;padding-bottom:8px;background:var(--panneau);border:1px solid var(--trait);border-radius:4px 14px 4px 4px;font-size:13px;font-weight:700;letter-spacing:.02em}
+.carte>svg{grid-row:1/3;grid-column:2;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;transform:rotate(180deg)}
+.pastille{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;vertical-align:2px;margin-right:6px}
+.etiq{display:inline-block;border:1px solid var(--trait);color:var(--mute);font-size:13px;font-weight:500;padding:0 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.etiq.rouge{border-color:var(--rouge);color:var(--rouge)}
+.fil{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;max-width:760px;margin:0 auto;padding:10px 16px 0;font-size:15px}
+.fil button{border:0;background:none;padding:6px 4px;font-weight:500;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fil b{padding:6px 4px}
+.fil i{color:var(--mute);font-style:normal}
+.liste{list-style:none;margin:8px 0 0;padding:0}
+.fic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--trait)}
+.fic-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border:0;background:none;text-align:left;cursor:pointer;width:100%}
+.ext{width:50px;height:58px;display:grid;place-items:end center;padding-bottom:7px;background:var(--panneau);border:1px solid var(--trait);border-radius:4px 14px 4px 4px;font-size:13px;font-weight:700;letter-spacing:.02em}
+.ext.dos{border-radius:4px;place-items:center;padding:0;background:var(--beton);border-color:var(--beton)}
 .fic-nom{font-weight:700;overflow-wrap:anywhere;line-height:1.3}
 .fic-meta{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--mute);font-size:14px;margin-top:2px}
 .nw{white-space:nowrap}
 .fic-act{display:flex;gap:2px}
-.vide{padding:32px 0;color:var(--mute);text-align:left}
-.barre{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
-.barre .btn{width:100%;max-width:728px;display:flex;margin:0 auto;min-height:56px;font-size:18px}
+.vide{padding:28px 0;color:var(--mute);list-style:none}
+.barre{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);z-index:5}
+.barre div{max-width:728px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:8px}
+.barre .btn{min-height:56px;font-size:17px}
+.barre .seul{grid-template-columns:1fr}
 .bandeau{background:var(--ink);color:var(--bg);font-size:14px;padding:8px 16px;text-align:center}
 .voile{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;align-items:end;justify-items:center;z-index:20}
 .sheet{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
-.sheet h2{font-size:22px;line-height:1.2;overflow-wrap:anywhere}
 .lbl{font-weight:500;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 16px;border:1px solid var(--trait);border-radius:99px;background:var(--panneau);cursor:pointer;font-weight:500}
-.chip[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
-.sel{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chip[aria-checked=true],.chip[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.sel{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:34vh;overflow:auto}
 .sel li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--trait);border-radius:10px}
 .sel b{font-weight:500;overflow-wrap:anywhere}
 .sel small{display:block;color:var(--mute);font-size:13px}
@@ -95,37 +100,76 @@ input:focus-visible,button:focus-visible,.btn:focus-within{outline:3px solid var
 .sel .fait small{color:var(--ok)}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .check input{width:22px;height:22px;margin-top:2px;flex:none}
+.cases{display:grid;gap:4px;padding:4px 0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:500;z-index:30;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.onglets{display:flex;gap:6px;overflow-x:auto;padding:14px 16px 0;max-width:760px;margin:0 auto;scrollbar-width:none}
+.onglets::-webkit-scrollbar{display:none}
+.depot-zone{position:fixed;inset:0;z-index:15;display:none;place-items:center;background:color-mix(in srgb,var(--jaune) 88%,transparent);font-size:26px;font-weight:700;color:#111;border:6px dashed #111}
+.depot-zone.on{display:grid}
+.viewer{position:fixed;inset:0;z-index:25;background:#0e0e0d;color:#f2f2ef;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.v-tete{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;background:#1b1b1a;border-bottom:1px solid #2e2e2c}
+.v-tete .ico:hover{background:#2c2c2a}
+.v-titre{flex:1;font-weight:700;overflow-wrap:anywhere;line-height:1.25}
+.v-titre small{display:block;font-weight:400;color:#b4b4ad;font-size:13px}
+.v-corps{overflow:auto;padding:8px;display:grid;justify-items:center;align-content:start;gap:8px}
+.v-corps img,.v-corps video{max-width:100%;max-height:calc(100vh - 90px);object-fit:contain;background:#000}
+.v-corps canvas{background:#fff;max-width:100%;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.v-corps pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#111;padding:16px;width:100%;max-width:900px;margin:0;font-size:14px;border-radius:6px}
+.v-msg{max-width:440px;text-align:center;padding:48px 16px;display:grid;gap:14px;justify-items:center;color:#d6d6d0}
+.v-msg .btn{border-color:#f2f2ef;color:#f2f2ef}
+.qr{width:220px;height:220px;background:#fff;padding:10px;border-radius:8px}
+.qr svg{width:100%;height:100%;display:block}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:500;z-index:40;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
 .toast.ko{background:var(--rouge);color:#fff}
+#impression{display:none}
 @keyframes clignote{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}.ico[aria-busy=true]{animation:none}}
-@media (min-width:700px){.head h1{font-size:30px}.login .head h1{font-size:48px}}
+@media (max-width:419px){.logo-tete{display:none}}
+@media (min-width:700px){.head h1{font-size:28px}.login .head h1{font-size:48px}.voile{align-items:center;padding:24px}.sheet{border-radius:18px;max-height:86vh}}
+@media print{
+  body>*{display:none!important}
+  #impression{display:block!important;color:#000;background:#fff;font-size:18px;padding:0}
+  #impression h1{font-size:34px;margin-bottom:6px}
+  #impression .qr{width:9cm;height:9cm;padding:0;margin:18px 0}
+  #impression ol{padding-left:22px;line-height:1.6}
+  #impression h3{margin-top:16px}
+  @page{size:A4;margin:18mm}
+}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="modal"></div>
+<div id="viewer"></div>
+<div id="depot-zone" class="depot-zone" aria-hidden="true">Lâchez pour déposer ici</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="impression"></div>
 <script>
 {
 // ================================================================
 //  RÉGLAGES — à modifier lors de l'installation
 // ================================================================
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbzrmqd7i_w73TnS83kzpqLndh75okg94YJuORF42poN8OHS7GKT5a_XlVFhMM1avlDv/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzrmqd7i_w73TnS83kzpqLndh75okg94YJuORF42poN8OHS7GKT5a_XlVFhMM1avlDv/exec',          // ← adresse du serveur, se termine par /exec. Vide = mode démonstration.
   LOGO: '',             // ← logo de l'entreprise, ex. 'icons/logo.png'. Vide = logo provisoire « YHG ».
   NOM_APP: 'YHG Documents',
   ENTREPRISE: 'Yaoson House Group',
+  ADRESSE_APP: 'https://yaoson-house-group.github.io/yhg-documents/',
 };
 // ================================================================
 
 const DEMO = !CONFIG.API_URL;
-const TYPES_DEFAUT = ['Plans', 'Planning', 'Magasin', 'Photos', 'Rapports', 'Autres'];
+const VERSION_APP = '2.0';
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let depotOuvert = null;   // fenêtre de dépôt ouverte (pour y ajouter des fichiers glissés)
+const QR_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2 -2 37 37\" shape-rendering=\"crispEdges\"><rect x=\"-2\" y=\"-2\" width=\"37\" height=\"37\" fill=\"#fff\"/><path fill=\"#000\" d=\"M0 0h7v1h-7zM11 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h2v1h-2zM15 1h2v1h-2zM18 1h1v1h-1zM20 1h3v1h-3zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM14 2h2v1h-2zM20 2h4v1h-4zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM18 3h2v1h-2zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h4v1h-4zM14 4h3v1h-3zM20 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM16 7h1v1h-1zM19 7h3v1h-3zM23 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM0 9h2v1h-2zM5 9h1v1h-1zM8 9h2v1h-2zM13 9h1v1h-1zM16 9h2v1h-2zM19 9h1v1h-1zM23 9h1v1h-1zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h6v1h-6zM9 10h9v1h-9zM20 10h3v1h-3zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM0 11h2v1h-2zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h5v1h-5zM16 11h3v1h-3zM20 11h5v1h-5zM28 11h3v1h-3zM32 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM11 12h2v1h-2zM14 12h3v1h-3zM22 12h1v1h-1zM24 12h2v1h-2zM27 12h3v1h-3zM0 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM10 13h3v1h-3zM15 13h1v1h-1zM18 13h1v1h-1zM23 13h1v1h-1zM26 13h1v1h-1zM29 13h1v1h-1zM31 13h2v1h-2zM1 14h2v1h-2zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h4v1h-4zM15 14h4v1h-4zM20 14h3v1h-3zM25 14h2v1h-2zM31 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h2v1h-2zM10 15h6v1h-6zM18 15h6v1h-6zM25 15h6v1h-6zM0 16h1v1h-1zM2 16h1v1h-1zM6 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h2v1h-2zM17 16h1v1h-1zM19 16h1v1h-1zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM0 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM13 17h2v1h-2zM16 17h1v1h-1zM18 17h4v1h-4zM23 17h1v1h-1zM25 17h3v1h-3zM29 17h2v1h-2zM32 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h4v1h-4zM18 18h1v1h-1zM20 18h3v1h-3zM25 18h1v1h-1zM27 18h2v1h-2zM30 18h2v1h-2zM0 19h2v1h-2zM4 19h2v1h-2zM7 19h2v1h-2zM12 19h1v1h-1zM16 19h1v1h-1zM19 19h1v1h-1zM21 19h3v1h-3zM25 19h7v1h-7zM1 20h2v1h-2zM6 20h2v1h-2zM9 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM18 20h1v1h-1zM22 20h3v1h-3zM28 20h2v1h-2zM31 20h1v1h-1zM0 21h2v1h-2zM3 21h3v1h-3zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h3v1h-3zM19 21h1v1h-1zM23 21h1v1h-1zM26 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h4v1h-4zM17 22h1v1h-1zM20 22h2v1h-2zM24 22h1v1h-1zM26 22h1v1h-1zM28 22h4v1h-4zM0 23h1v1h-1zM11 23h3v1h-3zM16 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM25 23h1v1h-1zM28 23h5v1h-5zM0 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h4v1h-4zM11 24h1v1h-1zM13 24h2v1h-2zM17 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM24 24h5v1h-5zM8 25h2v1h-2zM12 25h1v1h-1zM17 25h1v1h-1zM19 25h2v1h-2zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM9 26h2v1h-2zM12 26h1v1h-1zM14 26h2v1h-2zM17 26h1v1h-1zM20 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM11 27h2v1h-2zM14 27h2v1h-2zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM28 27h3v1h-3zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h2v1h-2zM11 28h1v1h-1zM13 28h1v1h-1zM15 28h2v1h-2zM20 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h3v1h-3zM13 29h1v1h-1zM15 29h1v1h-1zM18 29h3v1h-3zM22 29h4v1h-4zM28 29h2v1h-2zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h3v1h-3zM15 30h2v1h-2zM22 30h1v1h-1zM24 30h1v1h-1zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM12 31h4v1h-4zM20 31h3v1h-3zM25 31h2v1h-2zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h2v1h-2zM11 32h3v1h-3zM15 32h3v1h-3zM20 32h1v1h-1zM22 32h4v1h-4zM27 32h1v1h-1zM31 32h1v1h-1z\"/></svg>";
 const $app = document.getElementById('app');
 const $modal = document.getElementById('modal');
+const $viewer = document.getElementById('viewer');
 const $toast = document.getElementById('toast');
+const $zone = document.getElementById('depot-zone');
 
 const ICO = {
   dl: '<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-5-5m5 5 5-5M5 20h14"/></svg>',
@@ -134,45 +178,65 @@ const ICO = {
   ret: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   out: '<svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  dos: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  dosPlus: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6"/></svg>',
+  part: '<svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7 8l5-5 5 5"/></svg>',
+  equipe: '<svg viewBox="0 0 24 24"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 19v-1a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  imp: '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>',
 };
 
 const store = {
-  get(k) { try { return JSON.parse(localStorage.getItem('yhg.' + k)); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem('yhg.' + k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { localStorage.removeItem('yhg.' + k); } catch (e) {} },
+  get(k) { try { return JSON.parse(localStorage.getItem('yhg2.' + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('yhg2.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('yhg2.' + k); } catch (e) {} },
 };
 
 const S = {
-  session: store.get('session'), vue: 'chantiers', chantier: null, chantiers: [], fichiers: [],
-  filtre: 'Tous', recherche: '', vuAvant: 0, majA: 0,
+  session: store.get('session'), vue: 'espaces', espaces: [], espace: null, contenu: null,
+  chemin: '', recherche: '', vuAvant: 0, majA: 0, admin: null, onglet: 'personnes', apercu: null,
 };
 
 // ---------- outils ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const coupe = (s) => esc(s).replace(/([_.\-])/g, '$1<wbr>');
 const norm = (s) => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
 const taille = (o) => o < 1024 ? o + ' o' : o < 1048576 ? Math.round(o / 1024) + ' Ko' : (o / 1048576).toFixed(1).replace('.', ',') + ' Mo';
-const coupe = (s) => esc(s).replace(/([_.\-])/g, '$1<wbr>');
-const ext = (nom) => { const m = /\.([a-z0-9]{1,5})$/i.exec(nom || ''); return m ? m[1].toUpperCase() : 'FIC'; };
+const extMin = (nom) => { const m = /\.([a-z0-9]{1,5})$/i.exec(nom || ''); return m ? m[1].toLowerCase() : ''; };
+const ext = (nom) => (extMin(nom) || 'fic').toUpperCase();
+const joindre = (...p) => p.filter(Boolean).join('/');
+const parentDe = (c) => c.split('/').slice(0, -1).join('/');
+const dernier = (c) => c.split('/').pop();
+function genre(nom) {
+  const e = extMin(nom);
+  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(e)) return 'image';
+  if (e === 'pdf') return 'pdf';
+  if (['mp4', 'webm', 'mov', 'm4v', '3gp'].includes(e)) return 'video';
+  if (['mp3', 'm4a', 'wav', 'ogg', 'aac', 'opus'].includes(e)) return 'audio';
+  if (['txt', 'csv', 'json', 'md', 'log', 'xml'].includes(e)) return 'texte';
+  if (['xlsx', 'xls', 'xlsm', 'ods', 'docx', 'doc', 'odt', 'rtf', 'pptx', 'ppt', 'odp'].includes(e)) return 'office';
+  return 'aucun';
+}
 function quand(iso) {
   if (!iso) return '';
   const d = new Date(iso), s = (Date.now() - d) / 1000;
   if (s < 60) return "à l'instant";
   if (s < 3600) return 'il y a ' + Math.floor(s / 60) + ' min';
   if (s < 86400) return 'il y a ' + Math.floor(s / 3600) + ' h';
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' à ' +
-    d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 function logo(px) {
   if (CONFIG.LOGO) return `<img class="logo" src="${esc(CONFIG.LOGO)}" width="${px}" height="${px}" alt="${esc(CONFIG.ENTREPRISE)}">`;
-  return `<svg class="logo" width="${px}" height="${px}" viewBox="0 0 64 64" role="img" aria-label="${esc(CONFIG.ENTREPRISE)}"><rect width="64" height="64" rx="12" fill="#111"/><path d="M0 50h64v14H0z" fill="#ffe600"/><path d="M0 50h64" stroke="#111" stroke-width="0"/><text x="32" y="38" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="700" font-size="22" fill="#fff" letter-spacing="1">YHG</text></svg>`;
+  return `<svg class="logo" width="${px}" height="${px}" viewBox="0 0 64 64" role="img" aria-label="${esc(CONFIG.ENTREPRISE)}"><rect width="64" height="64" rx="12" fill="#111"/><path d="M0 50h64v14H0z" fill="#ffe600"/><text x="32" y="38" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="700" font-size="22" fill="#fff" letter-spacing="1">YHG</text></svg>`;
 }
 let tTimer;
 function toast(msg, ko) {
   $toast.textContent = msg;
   $toast.className = 'toast on' + (ko ? ' ko' : '');
   clearTimeout(tTimer);
-  tTimer = setTimeout(() => { $toast.className = 'toast'; }, ko ? 5000 : 3000);
+  tTimer = setTimeout(() => { $toast.className = 'toast'; }, ko ? 5000 : 3500);
 }
+const b64EnOctets = (b64) => { const bin = atob(b64); const o = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) o[i] = bin.charCodeAt(i); return o; };
 
 // ---------- serveur ----------
 async function api(action, data = {}, delai = 30000) {
@@ -200,49 +264,145 @@ async function api(action, data = {}, delai = 30000) {
   return j;
 }
 
-// Mode démonstration : aucun serveur, rien n'est envoyé.
+// ================================================================
+//  MODE DÉMONSTRATION : aucun serveur, rien n'est envoyé
+// ================================================================
+const PDF_DEMO = "";
 const D = {
-  n: 3,
-  fichiers: [
-    { id: 'd1', chantier: "CEG DE L'ENTENTE", type: 'Planning', nom: 'Planning_hebdo_mensuel_CEG_DE_L_ENTENTE.xlsx', taille: 929150, auteur: 'Clapizo', date: '2026-11-27T15:52:35Z' },
-    { id: 'd2', chantier: "CEG DE L'ENTENTE", type: 'Magasin', nom: 'Gestion_du_magasin.xlsm', taille: 390019, auteur: 'Clapizo', date: '2026-11-27T15:52:37Z' },
+  n: 10,
+  espaces: [
+    { nom: 'GÉNÉRAL', type: 'Général', actif: true },
+    { nom: "CEG DE L'ENTENTE", type: 'Chantier', actif: true },
+    { nom: 'DIRECTION', type: 'Privé', actif: true },
   ],
+  dossiers: { "CEG DE L'ENTENTE": ['Plans', 'Planning', 'Magasin', 'Photos', 'Rapports', 'Autres'], 'GÉNÉRAL': [], DIRECTION: [] },
+  fichiers: [
+    { id: 'd1', espace: "CEG DE L'ENTENTE", dossier: 'Planning', nom: 'Planning_hebdo_mensuel_CEG_DE_L_ENTENTE.xlsx', taille: 929150, auteur: 'Clapizo', date: '2026-11-27T15:52:35Z' },
+    { id: 'd2', espace: "CEG DE L'ENTENTE", dossier: 'Magasin', nom: 'Gestion_du_magasin.xlsm', taille: 390019, auteur: 'Clapizo', date: '2026-11-27T15:52:37Z' },
+    { id: 'd3', espace: 'GÉNÉRAL', dossier: '', nom: 'Exemple_apercu.pdf', taille: 0, auteur: 'Démonstration', date: '2026-11-29T08:00:00Z', contenu: PDF_DEMO, mime: 'application/pdf' },
+  ],
+  personnes: [{ nom: 'Exemple CC', code: '4321', role: 'membre', espaces: ["CEG DE L'ENTENTE"], actif: true, bloque: false }],
 };
-async function demo(action, data) {
-  await new Promise((r) => setTimeout(r, 300));
-  if (action === 'connexion') {
-    if (String(data.pin) !== '123456') throw new Error('Nom ou code PIN incorrect. En démonstration, le code est 123456.');
-    return { ok: true, jeton: 'demo', nom: String(data.nom).trim(), role: 'admin', types: TYPES_DEFAUT, tailleMax: 20971520 };
+D.fichiers[2].taille = Math.floor(PDF_DEMO.length * 3 / 4);
+async function demo(action, d) {
+  await new Promise((r) => setTimeout(r, 250));
+  const pub = (f) => ({ id: f.id, dossier: f.dossier, nom: f.nom, taille: f.taille, auteur: f.auteur, date: f.date, supprimable: true });
+  const droits = { lire: true, deposer: true, creerDossier: true, supprimerTout: true, supprimerDossier: true };
+  switch (action) {
+    case 'connexion':
+      if (String(d.code) !== '1234') throw new Error('Nom ou code incorrect. En démonstration, le code est 1234.');
+      if (!D.personnes.some((p) => norm(p.nom) === norm(d.nom))) D.personnes.unshift({ nom: String(d.nom).trim(), code: '1234', role: 'admin', espaces: [], actif: true, bloque: false });
+      return { ok: true, jeton: 'demo', nom: String(d.nom).trim(), role: 'admin', tailleMax: 20971520 };
+    case 'espaces':
+      return { ok: true, espaces: D.espaces.filter((e) => e.actif).map((e) => {
+        const l = D.fichiers.filter((f) => f.espace === e.nom);
+        return { nom: e.nom, type: e.type, nb: l.length, dernier: l.map((f) => f.date).sort().pop() || null, deposer: true };
+      }) };
+    case 'contenu': {
+      const doss = new Set(D.dossiers[d.espace] || []);
+      const fic = D.fichiers.filter((f) => f.espace === d.espace).sort((a, b) => b.date.localeCompare(a.date));
+      fic.forEach((f) => { if (f.dossier) f.dossier.split('/').forEach((_, i, a) => doss.add(a.slice(0, i + 1).join('/'))); });
+      return { ok: true, espace: d.espace, type: (D.espaces.find((e) => e.nom === d.espace) || {}).type, droits, dossiers: [...doss].sort(), fichiers: fic.map(pub) };
+    }
+    case 'deposer': {
+      const f = { id: 'd' + D.n++, espace: d.espace, dossier: d.dossier, nom: d.nom, taille: Math.floor(d.contenu.length * 3 / 4), auteur: S.session.nom, date: new Date().toISOString(), contenu: d.contenu, mime: d.mime };
+      D.fichiers.push(f);
+      return { ok: true, fichier: pub(f) };
+    }
+    case 'creerDossier': {
+      const c = joindre(d.parent, d.nom.trim());
+      const l = D.dossiers[d.espace] = D.dossiers[d.espace] || [];
+      if (l.some((x) => norm(x) === norm(c))) throw new Error('Ce dossier existe déjà.');
+      l.push(c); return { ok: true, chemin: c };
+    }
+    case 'telecharger': {
+      const f = D.fichiers.find((x) => x.id === d.id);
+      if (!f || !f.contenu) throw new Error("Démonstration : ce fichier d'exemple n'a pas de contenu. Déposez un de vos fichiers pour essayer l'aperçu.");
+      return { ok: true, nom: f.nom, mime: f.mime || 'application/octet-stream', contenu: f.contenu };
+    }
+    case 'apercu': throw new Error("Démonstration : l'aperçu Word, Excel et PowerPoint fonctionnera dans l'application installée.");
+    case 'supprimer': D.fichiers = D.fichiers.filter((f) => f.id !== d.id); return { ok: true };
+    case 'supprimerDossier': {
+      const dans = (c) => c === d.chemin || c.startsWith(d.chemin + '/');
+      D.dossiers[d.espace] = (D.dossiers[d.espace] || []).filter((c) => !dans(c));
+      const n = D.fichiers.filter((f) => f.espace === d.espace && dans(f.dossier)).length;
+      D.fichiers = D.fichiers.filter((f) => !(f.espace === d.espace && dans(f.dossier)));
+      return { ok: true, fichiers: n };
+    }
+    case 'admin_lire':
+      return { ok: true, personnes: D.personnes.map((p) => Object.assign({}, p)),
+        espaces: D.espaces.map((e) => ({ nom: e.nom, type: e.type, actif: e.actif,
+          membres: D.personnes.filter((p) => p.role !== 'admin' && (e.type === 'Général' || p.espaces.includes(e.nom) || (e.type === 'Chantier' && p.espaces.includes('TOUS')))).length })) };
+    case 'admin_personne': {
+      const p = d.personne;
+      if (!/^\d{4}$/.test(p.code)) throw new Error('Le code doit faire exactement 4 chiffres.');
+      if (!p.nom.trim()) throw new Error('Le nom est obligatoire.');
+      const i = p.ancienNom ? D.personnes.findIndex((x) => norm(x.nom) === norm(p.ancienNom)) : -1;
+      if (D.personnes.some((x, j) => j !== i && norm(x.nom) === norm(p.nom))) throw new Error('Une personne porte déjà ce nom.');
+      const v = { nom: p.nom.trim(), code: p.code, role: p.role, espaces: p.espaces, actif: p.actif, bloque: false };
+      if (i >= 0) D.personnes[i] = v; else D.personnes.push(v);
+      return { ok: true };
+    }
+    case 'admin_debloquer': return { ok: true };
+    case 'admin_espace': {
+      const s = d.espaceInfo;
+      if (!s.nom.trim()) throw new Error("Le nom de l'espace est obligatoire.");
+      const e = D.espaces.find((x) => norm(x.nom) === norm(s.ancienNom || s.nom));
+      if (s.ancienNom) { e.type = s.type; e.actif = s.actif; return { ok: true }; }
+      if (e) throw new Error('Cet espace existe déjà.');
+      D.espaces.push({ nom: s.nom.trim(), type: s.type, actif: s.actif });
+      D.dossiers[s.nom.trim()] = s.type === 'Chantier' ? ['Plans', 'Planning', 'Magasin', 'Photos', 'Rapports', 'Autres'] : [];
+      return { ok: true };
+    }
   }
-  if (action === 'chantiers') {
-    const d = D.fichiers.map((f) => f.date).sort().pop() || null;
-    return { ok: true, chantiers: [{ nom: "CEG DE L'ENTENTE", nb: D.fichiers.length, dernier: d }] };
-  }
-  if (action === 'fichiers') {
-    return { ok: true, chantier: data.chantier, fichiers: D.fichiers.filter((f) => f.chantier === data.chantier)
-      .sort((a, b) => b.date.localeCompare(a.date)).map((f) => Object.assign({ supprimable: true }, f)) };
-  }
-  if (action === 'deposer') {
-    const f = { id: 'd' + D.n++, chantier: data.chantier, type: data.type, nom: data.nom,
-      taille: Math.floor(data.contenu.length * 3 / 4), auteur: S.session.nom, date: new Date().toISOString() };
-    D.fichiers.push(f);
-    return { ok: true, fichier: Object.assign({ supprimable: true }, f) };
-  }
-  if (action === 'supprimer') { D.fichiers = D.fichiers.filter((f) => f.id !== data.id); return { ok: true }; }
-  if (action === 'telecharger') throw new Error("Démonstration : le téléchargement fonctionnera dans l'application installée.");
   throw new Error('Action inconnue.');
 }
 
-// ---------- connexion ----------
+// ================================================================
+//  NAVIGATION (le bouton Retour du téléphone remonte d'un niveau)
+// ================================================================
+const pile = [{ vue: 'espaces' }];
+let profondeur = 0;
+function etatCourant() { return { vue: S.vue, espace: S.espace, chemin: S.chemin, onglet: S.onglet }; }
+function empiler(etat) {
+  profondeur++;
+  pile[profondeur] = etat;
+  pile.length = profondeur + 1;
+  history.pushState({ yhg: profondeur }, '');
+}
+function reculer() { if (profondeur > 0) history.back(); else restaurer(pile[0]); }
+window.addEventListener('popstate', (e) => {
+  const d = e.state && typeof e.state.yhg === 'number' ? e.state.yhg : 0;
+  profondeur = Math.min(d, pile.length - 1);
+  restaurer(pile[profondeur] || { vue: 'espaces' });
+});
+function restaurer(etat) {
+  fermerFenetre(); fermerVisionneuse();
+  if (!S.session) return;
+  if (etat.vue === 'fenetre' || etat.vue === 'apercu') etat = etat.dessous || { vue: 'espaces' };
+  if (etat.vue === 'espace' && etat.espace) {
+    const change = S.vue !== 'espace' || S.espace !== etat.espace;
+    if (change || S.chemin !== (etat.chemin || '')) S.recherche = '';
+    S.vue = 'espace'; S.espace = etat.espace; S.chemin = etat.chemin || '';
+    if (change) ouvrirEspace(etat.espace, false); else dessinerEspace();
+  } else if (etat.vue === 'admin') {
+    S.onglet = etat.onglet || 'personnes'; vueAdmin(false);
+  } else {
+    vueEspaces();
+  }
+}
+
+// ================================================================
+//  CONNEXION
+// ================================================================
 let invite = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invite = e; majInstall(); });
 const autonome = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-
 function majInstall() {
   const z = document.getElementById('install');
   if (!z || autonome()) return;
   if (invite) {
-    z.innerHTML = `<button class="btn" id="btn-install" type="button">${ICO.plus}Installer l'application sur ce téléphone</button>`;
+    z.innerHTML = `<button class="btn" id="btn-install" type="button">${ICO.plus}Installer l'application sur cet appareil</button>`;
     document.getElementById('btn-install').onclick = async () => { invite.prompt(); await invite.userChoice; invite = null; z.innerHTML = ''; };
   } else if (/iphone|ipad/i.test(navigator.userAgent)) {
     z.innerHTML = '<p class="note">Sur iPhone : touchez Partager, puis « Sur l\'écran d\'accueil » pour avoir l\'icône.</p>';
@@ -260,29 +420,29 @@ function vueConnexion(message) {
       <h2>Connexion</h2>
       <label for="in-nom">Votre nom</label>
       <input id="in-nom" type="text" autocomplete="username" autocapitalize="words" value="${esc(store.get('nom') || '')}">
-      <label for="in-pin">Code PIN</label>
-      <input id="in-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password">
+      <label for="in-code">Code</label>
+      <input id="in-code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password">
       <p class="err" id="login-err" role="alert">${esc(message || '')}</p>
       <button class="btn noir" id="btn-login">Se connecter</button>
-      ${DEMO ? '<p class="note">Démonstration : n\'importe quel nom, code 123456. Rien n\'est envoyé.</p>' : ''}
+      ${DEMO ? '<p class="note">Démonstration : n\'importe quel nom, code 1234. Rien n\'est envoyé.</p>' : ''}
     </form>
     <div id="install" style="margin-top:16px"></div>
   </main>`;
   majInstall();
-  const f = document.getElementById('f-login');
-  f.onsubmit = async (e) => {
+  document.getElementById('f-login').onsubmit = async (e) => {
     e.preventDefault();
     const nom = document.getElementById('in-nom').value.trim();
-    const pin = document.getElementById('in-pin').value.trim();
+    const code = document.getElementById('in-code').value.trim();
     const $err = document.getElementById('login-err');
-    if (!nom || !/^\d{6}$/.test(pin)) { $err.textContent = 'Saisissez votre nom et votre code PIN à 6 chiffres.'; return; }
+    if (!nom || !/^\d{4,6}$/.test(code)) { $err.textContent = 'Saisissez votre nom et votre code à 4 chiffres.'; return; }
     const b = document.getElementById('btn-login');
     b.disabled = true; b.textContent = 'Connexion…';
     try {
-      const r = await api('connexion', { nom, pin });
-      S.session = { jeton: r.jeton, nom: r.nom, role: r.role, types: r.types || TYPES_DEFAUT, tailleMax: r.tailleMax || 20971520 };
+      const r = await api('connexion', { nom, code });
+      S.session = { jeton: r.jeton, nom: r.nom, role: r.role, tailleMax: r.tailleMax || 20971520 };
       store.set('session', S.session); store.set('nom', nom);
-      vueChantiers();
+      pile.length = 1; pile[0] = { vue: 'espaces' }; profondeur = 0; history.replaceState({ yhg: 0 }, '');
+      vueEspaces();
     } catch (err) {
       $err.textContent = err.message; b.disabled = false; b.textContent = 'Se connecter';
     }
@@ -290,162 +450,390 @@ function vueConnexion(message) {
 }
 
 function deconnexion(message) {
-  S.session = null; store.del('session');
-  fermer();
+  S.session = null; S.admin = null; S.espaces = []; S.contenu = null;
+  // efface tout ce que l'appareil garde de la session précédente (listes, dates de visite), sauf le dernier nom tapé
+  try { Object.keys(localStorage).filter((k) => k.startsWith('yhg2.') && k !== 'yhg2.nom').forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+  cache.clear(); cacheOctets = 0;
+  fermerFenetre(); fermerVisionneuse();
+  pile.length = 1; pile[0] = { vue: 'espaces' }; profondeur = 0;
+  try { history.replaceState({ yhg: 0 }, ''); } catch (e) {}
   vueConnexion(message || '');
 }
 
-// ---------- chantiers ----------
-async function vueChantiers() {
-  S.vue = 'chantiers'; S.chantier = null;
+// ================================================================
+//  LISTE DES ESPACES
+// ================================================================
+async function vueEspaces() {
+  S.vue = 'espaces'; S.espace = null; S.contenu = null; S.chemin = '';
   document.body.className = '';
-  const ch = store.get('chantiers');
-  if (ch) S.chantiers = ch;
-  dessinerChantiers(!ch);
+  const ch = store.get('espaces');
+  if (ch) S.espaces = ch;
+  dessinerEspaces(!ch);
   try {
-    S.chantiers = (await api('chantiers')).chantiers;
-    store.set('chantiers', S.chantiers);
-    if (S.vue === 'chantiers') dessinerChantiers(false);
+    S.espaces = (await api('espaces')).espaces;
+    store.set('espaces', S.espaces);
+    if (S.vue === 'espaces') dessinerEspaces(false);
   } catch (e) { if (!e.session) toast(e.message, true); }
 }
 
-function dessinerChantiers(chargement) {
+function dessinerEspaces(chargement) {
   const prenom = S.session.nom.split(' ')[0];
-  const cartes = S.chantiers.map((c, i) => {
-    const vu = store.get('vu.' + c.nom) || 0;
-    const neuf = c.dernier && Date.parse(c.dernier) > vu;
-    const info = c.nb ? `${c.nb} fichier${c.nb > 1 ? 's' : ''} · dernier dépôt ${quand(c.dernier)}` : 'Aucun fichier pour l\'instant';
-    return `<li><button class="carte" data-i="${i}" type="button"><b>${neuf ? '<span class="pastille">Nouveau</span> ' : ''}${esc(c.nom)}</b><span>${esc(info)}</span>${ICO.ret}</button></li>`;
-  }).join('');
+  const carte = (e) => {
+    const i = S.espaces.indexOf(e);
+    const vu = store.get('vu.' + e.nom) || 0;
+    const neuf = e.dernier && Date.parse(e.dernier) > vu;
+    const info = e.nb ? `${e.nb} fichier${e.nb > 1 ? 's' : ''} · dernier dépôt ${quand(e.dernier)}` : 'Aucun fichier pour l\'instant';
+    return `<li><button class="carte" data-i="${i}" type="button"><b>${neuf ? '<span class="pastille">Nouveau</span>' : ''}${esc(e.nom)}${!e.deposer ? '<span class="etiq">Lecture seule</span>' : ''}</b><span>${esc(info)}</span>${ICO.ret}</button></li>`;
+  };
+  const groupe = (type, titre) => {
+    const l = S.espaces.filter((e) => e.type === type);
+    return l.length ? `<h2 class="section">${titre}</h2><ul class="cartes">${l.map(carte).join('')}</ul>` : '';
+  };
+  const contenu = groupe('Général', 'Général') + groupe('Chantier', 'Chantiers') + groupe('Privé', 'Privés');
   $app.innerHTML = `
-  ${DEMO ? '<div class="bandeau">Démonstration — rien n\'est envoyé</div>' : ''}
-  <header class="band"><div class="head">${logo(44)}<div class="titre"><h1>Bonjour ${esc(prenom)}</h1><p>${esc(CONFIG.ENTREPRISE)}</p></div>
+  ${DEMO ? '<div class="bandeau">Démonstration avec des exemples — rien n\'est envoyé</div>' : ''}
+  <header class="band"><div class="head"><span class="logo-tete">${logo(44)}</span><div class="titre"><h1>Bonjour ${esc(prenom)}</h1><p>${esc(CONFIG.ENTREPRISE)}</p></div>
+  ${S.session.role === 'admin' ? `<button class="ico" id="b-admin" aria-label="Administration">${ICO.equipe}</button>` : ''}
   <button class="ico" id="b-maj" aria-label="Actualiser">${ICO.maj}</button><button class="ico" id="b-out" aria-label="Se déconnecter">${ICO.out}</button></div></header>
-  <main class="wrap"><h2>Vos chantiers</h2>
-  ${chargement ? '<p class="vide">Chargement…</p>' : cartes ? `<ul class="cartes">${cartes}</ul>` : '<p class="vide">Aucun chantier ne vous est attribué. Voyez l\'administrateur.</p>'}
+  <main class="wrap">
+  ${chargement ? '<p class="vide">Chargement…</p>' : contenu || '<p class="vide">Aucun espace ne vous est ouvert. Voyez un administrateur.</p>'}
   </main>`;
-  document.getElementById('b-maj').onclick = vueChantiers;
+  document.getElementById('b-maj').onclick = vueEspaces;
   document.getElementById('b-out').onclick = () => deconnexion('Vous êtes déconnecté.');
-  $app.querySelectorAll('.carte').forEach((b) => { b.onclick = () => ouvrirChantier(S.chantiers[+b.dataset.i].nom, true); });
+  const ba = document.getElementById('b-admin');
+  if (ba) ba.onclick = () => { empiler({ vue: 'admin', onglet: 'personnes' }); S.onglet = 'personnes'; vueAdmin(true); };
+  $app.querySelectorAll('.carte').forEach((b) => {
+    b.onclick = () => { const nom = S.espaces[+b.dataset.i].nom; empiler({ vue: 'espace', espace: nom, chemin: '' }); ouvrirEspace(nom, true); };
+  });
 }
 
-// ---------- un chantier ----------
-async function ouvrirChantier(nom, empiler) {
-  S.vue = 'chantier'; S.chantier = nom; S.filtre = 'Tous'; S.recherche = '';
+// ================================================================
+//  UN ESPACE : dossiers et fichiers
+// ================================================================
+async function ouvrirEspace(nom, neuf) {
+  S.vue = 'espace'; S.espace = nom;
+  if (neuf) { S.chemin = ''; S.recherche = ''; }
   S.vuAvant = store.get('vu.' + nom) || 0;
-  if (empiler) history.pushState({ v: 'chantier' }, '', '#chantier');
-  S.fichiers = store.get('liste.' + nom) || [];
-  dessinerChantier(!store.get('liste.' + nom));
+  S.contenu = store.get('contenu.' + nom);
+  dessinerEspace(!S.contenu);
   await rafraichir();
 }
 
 async function rafraichir() {
-  const nom = S.chantier;
+  const nom = S.espace;
   try {
-    const r = await api('fichiers', { chantier: nom });
-    if (S.chantier !== nom) return;
-    S.fichiers = r.fichiers; S.majA = Date.now();
-    store.set('liste.' + nom, r.fichiers);
+    const r = await api('contenu', { espace: nom });
+    if (S.espace !== nom || S.vue !== 'espace') return;
+    S.contenu = { type: r.type, droits: r.droits, dossiers: r.dossiers, fichiers: r.fichiers };
+    S.majA = Date.now();
+    store.set('contenu.' + nom, S.contenu);
     store.set('vu.' + nom, Date.now());
-    dessinerOnglets(); dessinerListe();
+    if (S.chemin && !S.contenu.dossiers.includes(S.chemin)) S.chemin = '';
+    dessinerEspace();
   } catch (e) { if (!e.session) toast(e.message, true); }
 }
 
-function dessinerChantier(chargement) {
+function dessinerEspace(chargement) {
+  const c = S.contenu;
+  const droits = c ? c.droits : {};
+  const morceaux = S.chemin ? S.chemin.split('/') : [];
+  const fil = [`<button type="button" data-c="">${esc(S.espace)}</button>`].concat(morceaux.map((m, i) =>
+    i === morceaux.length - 1 ? `<b>${esc(m)}</b>` : `<button type="button" data-c="${esc(morceaux.slice(0, i + 1).join('/'))}">${esc(m)}</button>`));
+  if (!morceaux.length) fil[0] = `<b>${esc(S.espace)}</b>`;
+  const boutons = [];
+  if (droits.creerDossier) boutons.push(`<button class="btn" id="b-dossier" type="button" aria-label="Nouveau dossier">${ICO.dosPlus}<span class="nw">Dossier</span></button>`);
+  if (droits.deposer) boutons.push(`<button class="btn jaune" id="b-depot" type="button">${ICO.plus}Déposer</button>`);
   $app.innerHTML = `
-  ${DEMO ? '<div class="bandeau">Démonstration — rien n\'est envoyé</div>' : ''}
-  <header class="band"><div class="head"><button class="ico" id="b-ret" aria-label="Retour aux chantiers">${ICO.ret}</button>
-  <div class="titre"><h1>${esc(S.chantier)}</h1></div><button class="ico" id="b-maj" aria-label="Actualiser">${ICO.maj}</button></div></header>
-  <nav class="onglets" id="onglets" role="tablist" aria-label="Types de documents"></nav>
-  <div class="feuille"><main class="wrap" style="padding-top:4px">
-    <div class="recherche"><label for="in-cherche" class="lbl">Rechercher</label>
-    <input id="in-cherche" type="search" placeholder="Nom du fichier ou de la personne" value="${esc(S.recherche)}"></div>
+  ${DEMO ? '<div class="bandeau">Démonstration avec des exemples — rien n\'est envoyé</div>' : ''}
+  <header class="band"><div class="head"><button class="ico" id="b-ret" aria-label="Retour">${ICO.ret}</button>
+  <div class="titre"><h1>${esc(S.chemin ? dernier(S.chemin) : S.espace)}</h1><p>${esc(c ? (c.type || '') + (droits.deposer ? '' : ' · lecture seule') : '')}</p></div>
+  <button class="ico" id="b-maj" aria-label="Actualiser">${ICO.maj}</button></div></header>
+  <nav class="fil" aria-label="Emplacement">${fil.join('<i aria-hidden="true">›</i>')}</nav>
+  <main class="wrap" style="padding-top:8px">
+    <label for="in-cherche" class="lbl">Rechercher dans ${esc(S.espace)}</label>
+    <input id="in-cherche" type="search" placeholder="Nom du fichier, du dossier ou de la personne" value="${esc(S.recherche)}">
     <ul class="liste" id="liste">${chargement ? '<li class="vide">Chargement…</li>' : ''}</ul>
-  </main></div>
-  <div class="barre"><button class="btn jaune" id="b-depot" type="button">${ICO.plus}Déposer un document</button></div>`;
-  document.getElementById('b-ret').onclick = () => history.back();
+  </main>
+  ${boutons.length ? `<div class="barre"><div class="${boutons.length === 1 ? 'seul' : ''}">${boutons.join('')}</div></div>` : ''}`;
+  document.getElementById('b-ret').onclick = reculer;
   document.getElementById('b-maj').onclick = rafraichir;
-  document.getElementById('b-depot').onclick = () => ouvrirDepot();
+  $app.querySelectorAll('.fil button').forEach((b) => { b.onclick = () => allerA(b.dataset.c); });
+  const bd = document.getElementById('b-depot'); if (bd) bd.onclick = () => ouvrirDepot([]);
+  const bn = document.getElementById('b-dossier'); if (bn) bn.onclick = nouveauDossier;
   document.getElementById('in-cherche').oninput = (e) => { S.recherche = e.target.value; dessinerListe(); };
-  dessinerOnglets();
   if (!chargement) dessinerListe();
 }
 
-function dessinerOnglets() {
-  const z = document.getElementById('onglets');
-  if (!z) return;
-  const compte = (t) => t === 'Tous' ? S.fichiers.length : S.fichiers.filter((f) => f.type === t).length;
-  z.innerHTML = ['Tous'].concat(S.session.types).map((t) =>
-    `<button class="onglet" role="tab" type="button" aria-selected="${t === S.filtre}" data-t="${esc(t)}">${esc(t)}<small>${compte(t)}</small></button>`).join('');
-  z.querySelectorAll('.onglet').forEach((b) => { b.onclick = () => { S.filtre = b.dataset.t; dessinerOnglets(); dessinerListe(); }; });
+/** Remonte vers un dossier parent du fil d'Ariane en restant synchronisé avec le bouton Retour. */
+function allerA(chemin) {
+  let d = profondeur;
+  while (d > 0 && pile[d] && pile[d].vue === 'espace' && pile[d].espace === S.espace && pile[d].chemin !== chemin) d--;
+  if (d < profondeur && pile[d] && pile[d].chemin === chemin && pile[d].espace === S.espace) history.go(d - profondeur);
+  else { S.chemin = chemin; dessinerEspace(); }
 }
+function entrer(chemin) { empiler({ vue: 'espace', espace: S.espace, chemin }); S.chemin = chemin; S.recherche = ''; dessinerEspace(); window.scrollTo(0, 0); }
 
 function dessinerListe() {
   const z = document.getElementById('liste');
-  if (!z) return;
+  if (!z || !S.contenu) return;
+  const c = S.contenu;
   const q = norm(S.recherche);
-  const l = S.fichiers.filter((f) => (S.filtre === 'Tous' || f.type === S.filtre) &&
-    (!q || norm(f.nom).includes(q) || norm(f.auteur).includes(q)));
-  if (!l.length) {
-    z.innerHTML = `<li class="vide">${q ? 'Aucun fichier ne correspond à cette recherche.' :
-      S.filtre === 'Tous' ? 'Aucun fichier sur ce chantier. Touchez « Déposer un document » pour ajouter le premier.' :
-      'Aucun fichier dans ' + esc(S.filtre) + ' pour l\'instant.'}</li>`;
+  const moi = norm(S.session.nom);
+  const compte = {};
+  c.fichiers.forEach((f) => { if (!f.dossier) return; const p = f.dossier.split('/'); for (let i = 1; i <= p.length; i++) { const k = p.slice(0, i).join('/'); compte[k] = (compte[k] || 0) + 1; } });
+  let dossiers, fichiers;
+  if (q) {
+    dossiers = c.dossiers.filter((d) => norm(dernier(d)).includes(q));
+    fichiers = c.fichiers.filter((f) => norm(f.nom).includes(q) || norm(f.auteur).includes(q));
+  } else {
+    dossiers = c.dossiers.filter((d) => parentDe(d) === S.chemin);
+    fichiers = c.fichiers.filter((f) => (f.dossier || '') === S.chemin);
+  }
+  const lignesD = dossiers.map((d) => `<li class="fic"><button class="fic-main" type="button" data-ouvrir="${esc(d)}"><span class="ext dos" aria-hidden="true">${ICO.dos}</span>
+    <span><span class="fic-nom">${coupe(dernier(d))}</span><span class="fic-meta">${q && parentDe(d) ? `<span>${esc(parentDe(d))}</span>` : ''}<span>${compte[d] ? compte[d] + ' fichier' + (compte[d] > 1 ? 's' : '') : 'vide'}</span></span></span></button>
+    <span class="fic-act">${c.droits.supprimerDossier ? `<button class="ico" type="button" data-deldos="${esc(d)}" aria-label="Supprimer le dossier ${esc(dernier(d))}">${ICO.del}</button>` : ''}</span></li>`);
+  const lignesF = fichiers.map((f) => {
+    const neuf = S.vuAvant && Date.parse(f.date) > S.vuAvant && norm(f.auteur) !== moi;
+    return `<li class="fic"><button class="fic-main" type="button" data-voir="${esc(f.id)}" aria-label="Ouvrir ${esc(f.nom)}"><span class="ext" aria-hidden="true">${esc(ext(f.nom))}</span>
+    <span><span class="fic-nom">${neuf ? '<span class="pastille">Nouveau</span>' : ''}${coupe(f.nom)}</span>
+    <span class="fic-meta">${q && f.dossier ? `<span>${esc(f.dossier)}</span>` : ''}<span class="nw">${esc(taille(f.taille))}</span><span>${esc(f.auteur)}</span><span class="nw">${esc(quand(f.date))}</span></span></span></button>
+    <span class="fic-act"><button class="ico" type="button" data-dl="${esc(f.id)}" aria-label="Télécharger ${esc(f.nom)}">${ICO.dl}</button>
+    ${f.supprimable ? `<button class="ico" type="button" data-del="${esc(f.id)}" aria-label="Supprimer ${esc(f.nom)}">${ICO.del}</button>` : ''}</span></li>`;
+  });
+  if (!lignesD.length && !lignesF.length) {
+    z.innerHTML = `<li class="vide">${q ? 'Aucun résultat pour cette recherche.' : c.droits.deposer ? 'Ce dossier est vide. Touchez « Déposer » pour ajouter un document.' : 'Ce dossier est vide.'}</li>`;
     return;
   }
-  const moi = norm(S.session.nom);
-  z.innerHTML = l.map((f) => {
-    const neuf = S.vuAvant && Date.parse(f.date) > S.vuAvant && norm(f.auteur) !== moi;
-    return `<li class="fic"><span class="ext" aria-hidden="true">${esc(ext(f.nom))}</span>
-    <div><p class="fic-nom">${neuf ? '<span class="pastille">Nouveau</span>' : ''}${coupe(f.nom)}</p>
-    <p class="fic-meta">${S.filtre === 'Tous' ? `<span>${esc(f.type)}</span>` : ''}<span class="nw">${esc(taille(f.taille))}</span><span>${esc(f.auteur)}</span><span class="nw">${esc(quand(f.date))}</span></p></div>
-    <div class="fic-act"><button class="ico" type="button" data-dl="${esc(f.id)}" aria-label="Télécharger ${esc(f.nom)}">${ICO.dl}</button>
-    ${f.supprimable ? `<button class="ico" type="button" data-del="${esc(f.id)}" aria-label="Supprimer ${esc(f.nom)}">${ICO.del}</button>` : ''}</div></li>`;
-  }).join('');
+  z.innerHTML = lignesD.join('') + lignesF.join('');
+  z.querySelectorAll('[data-ouvrir]').forEach((b) => { b.onclick = () => entrer(b.dataset.ouvrir); });
+  z.querySelectorAll('[data-voir]').forEach((b) => { b.onclick = () => ouvrirApercu(b.dataset.voir); });
   z.querySelectorAll('[data-dl]').forEach((b) => { b.onclick = () => telecharger(b.dataset.dl, b); });
   z.querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => confirmerSuppression(b.dataset.del); });
+  z.querySelectorAll('[data-deldos]').forEach((b) => { b.onclick = () => confirmerSuppressionDossier(b.dataset.deldos); });
 }
 
+// ================================================================
+//  CONTENU DES FICHIERS : cache, téléchargement, partage
+// ================================================================
+const cache = new Map();
+let cacheOctets = 0;
+async function contenuFichier(id) {
+  if (cache.has(id)) return cache.get(id);
+  const r = await api('telecharger', { id }, 180000);
+  const v = { nom: r.nom, mime: r.mime || 'application/octet-stream', octets: b64EnOctets(r.contenu) };
+  cache.set(id, v); cacheOctets += v.octets.length;
+  while (cacheOctets > 60 * 1048576 && cache.size > 1) {
+    const [k, w] = cache.entries().next().value; cache.delete(k); cacheOctets -= w.octets.length;
+  }
+  return v;
+}
+function enregistrer(v) {
+  const url = URL.createObjectURL(new Blob([v.octets], { type: v.mime }));
+  const a = document.createElement('a');
+  a.href = url; a.download = v.nom; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 async function telecharger(id, b) {
-  b.disabled = true; b.setAttribute('aria-busy', 'true');
+  if (DEMO) { toast("Démonstration : le téléchargement fonctionnera dans l'application installée."); return; }
+  if (b) { b.disabled = true; b.setAttribute('aria-busy', 'true'); }
+  try { const v = await contenuFichier(id); enregistrer(v); toast('Téléchargé : ' + v.nom); }
+  catch (e) { if (!e.session) toast(e.message, true); }
+  finally { if (b) { b.disabled = false; b.removeAttribute('aria-busy'); } }
+}
+const peutPartager = () => typeof navigator.canShare === 'function';
+async function partager(id) {
   try {
-    const r = await api('telecharger', { id }, 180000);
-    const bin = atob(r.contenu);
-    const octets = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) octets[i] = bin.charCodeAt(i);
-    const url = URL.createObjectURL(new Blob([octets], { type: r.mime || 'application/octet-stream' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = r.nom; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    toast('Téléchargé : ' + r.nom);
-  } catch (e) { if (!e.session) toast(e.message, true); }
-  finally { b.disabled = false; b.removeAttribute('aria-busy'); }
+    const v = await contenuFichier(id);
+    const fichier = new File([v.octets], v.nom, { type: v.mime });
+    if (!navigator.canShare({ files: [fichier] })) throw new Error('Partage impossible sur cet appareil : utilisez Télécharger.');
+    await navigator.share({ files: [fichier], title: v.nom });
+  } catch (e) { if (e.name !== 'AbortError' && !e.session) toast(e.message, true); }
 }
 
-// ---------- fenêtres ----------
-function fermer() { $modal.innerHTML = ''; document.removeEventListener('keydown', echap); }
-function echap(e) { if (e.key === 'Escape') fermer(); }
-function ouvrirFenetre(html) {
-  $modal.innerHTML = `<div class="voile" id="voile"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${html}</div></div>`;
-  document.getElementById('voile').onclick = (e) => { if (e.target.id === 'voile') fermer(); };
-  document.addEventListener('keydown', echap);
+// ================================================================
+//  VISIONNEUSE
+// ================================================================
+let jetonVue = 0;
+function fermerVisionneuse() {
+  if (!$viewer.innerHTML) return;
+  jetonVue++;
+  $viewer.querySelectorAll('[data-url]').forEach((el) => URL.revokeObjectURL(el.dataset.url));
+  $viewer.innerHTML = '';
+  S.apercu = null;
+  document.body.style.overflow = '';
 }
+async function ouvrirApercu(id) {
+  const f = S.contenu && S.contenu.fichiers.find((x) => x.id === id);
+  if (!f) return;
+  empiler({ vue: 'apercu', dessous: etatCourant() });
+  S.apercu = id;
+  const mon = ++jetonVue;
+  document.body.style.overflow = 'hidden';
+  $viewer.innerHTML = `<div class="viewer" role="dialog" aria-modal="true" aria-labelledby="v-t">
+    <header class="v-tete"><button class="ico" id="v-fermer" aria-label="Fermer l'aperçu">${ICO.x}</button>
+    <div class="v-titre" id="v-t">${coupe(f.nom)}<small>${esc(taille(f.taille))} · ${esc(f.auteur)} · ${esc(quand(f.date))}</small></div>
+    <button class="ico" id="v-dl" aria-label="Télécharger">${ICO.dl}</button>
+    ${peutPartager() ? `<button class="ico" id="v-part" aria-label="Partager ou ouvrir avec une autre application">${ICO.part}</button>` : ''}</header>
+    <div class="v-corps" id="v-corps"><div class="v-msg"><p>Chargement de l'aperçu…</p></div></div></div>`;
+  document.getElementById('v-fermer').onclick = reculer;
+  document.getElementById('v-dl').onclick = (e) => telecharger(id, e.currentTarget);
+  const bp = document.getElementById('v-part'); if (bp) bp.onclick = () => partager(id);
+  const corps = document.getElementById('v-corps');
+  const g = genre(f.nom);
+  const message = (texte) => {
+    corps.innerHTML = `<div class="v-msg"><p>${esc(texte)}</p><button class="btn" type="button" id="v-dl2">${ICO.dl}Télécharger</button>${peutPartager() ? `<button class="btn" type="button" id="v-part2">${ICO.part}Ouvrir avec une autre application</button>` : ''}</div>`;
+    document.getElementById('v-dl2').onclick = (e) => telecharger(id, e.currentTarget);
+    const b2 = document.getElementById('v-part2'); if (b2) b2.onclick = () => partager(id);
+  };
+  if (g === 'aucun') { message(`Pas d'aperçu pour les fichiers .${extMin(f.nom).toUpperCase() || '?'}. Téléchargez-le, ou ouvrez-le avec une autre application (AutoCAD, WinRAR…).`); return; }
+  try {
+    if (g === 'office') {
+      corps.innerHTML = '<div class="v-msg"><p>Préparation de l\'aperçu… La première ouverture d\'un fichier Word, Excel ou PowerPoint prend environ 10 secondes.</p></div>';
+      const r = await api('apercu', { id }, 180000);
+      if (mon !== jetonVue) return;
+      await afficherPdf(b64EnOctets(r.contenu), corps, mon);
+      return;
+    }
+    const v = await contenuFichier(id);
+    if (mon !== jetonVue) return;
+    if (g === 'pdf') { await afficherPdf(v.octets.slice(), corps, mon); return; }
+    if (g === 'texte') {
+      const t = new TextDecoder('utf-8').decode(v.octets.subarray(0, 300000));
+      corps.innerHTML = '<pre></pre>'; corps.firstChild.textContent = t; return;
+    }
+    const mime = v.mime && v.mime !== 'application/octet-stream' ? v.mime : ({ image: 'image/jpeg', video: 'video/mp4', audio: 'audio/mpeg' })[g];
+    const url = URL.createObjectURL(new Blob([v.octets], { type: mime }));
+    corps.innerHTML = g === 'image' ? `<img alt="${esc(f.nom)}" data-url="${url}" src="${url}">`
+      : g === 'video' ? `<video controls playsinline data-url="${url}" src="${url}"></video>`
+      : `<audio controls data-url="${url}" src="${url}"></audio>`;
+  } catch (e) {
+    if (mon !== jetonVue || e.session) return;
+    message(e.message);
+  }
+}
+
+let pdfjsPret = null;
+function chargerPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfjsPret) return pdfjsPret;
+  pdfjsPret = new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = PDFJS + 'pdf.min.js';
+    s.onload = async () => {
+      const lib = window.pdfjsLib;
+      try {
+        const code = await (await fetch(PDFJS + 'pdf.worker.min.js')).text();
+        lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      } catch (e) { lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
+      ok(lib);
+    };
+    s.onerror = () => { pdfjsPret = null; ko(new Error('Impossible de charger le lecteur PDF. Vérifiez la connexion.')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsPret;
+}
+async function afficherPdf(octets, corps, mon) {
+  const lib = await chargerPdfJs();
+  const doc = await lib.getDocument({ data: octets }).promise;
+  if (mon !== jetonVue) return;
+  corps.innerHTML = '';
+  const max = Math.min(doc.numPages, 60);
+  for (let i = 1; i <= max; i++) {
+    const page = await doc.getPage(i);
+    if (mon !== jetonVue) return;
+    const largeur = Math.min(corps.clientWidth - 16, 1100);
+    const base = page.getViewport({ scale: 1 });
+    const echelle = largeur / base.width;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vp = page.getViewport({ scale: echelle * dpr });
+    const c = document.createElement('canvas');
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    c.style.width = Math.floor(largeur) + 'px';
+    c.setAttribute('aria-label', 'Page ' + i);
+    corps.appendChild(c);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  }
+  if (doc.numPages > max) {
+    const p = document.createElement('p'); p.className = 'v-msg';
+    p.textContent = `Aperçu limité aux ${max} premières pages sur ${doc.numPages}. Téléchargez le fichier pour la suite.`;
+    corps.appendChild(p);
+  }
+}
+
+// ================================================================
+//  FENÊTRES (dépôt, dossier, confirmations, formulaires)
+// ================================================================
+function fermerFenetre() { $modal.innerHTML = ''; depotOuvert = null; }
+function ouvrirFenetre(html) {
+  empiler({ vue: 'fenetre', dessous: etatCourant() });
+  $modal.innerHTML = `<div class="voile" id="voile"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${html}</div></div>`;
+  document.getElementById('voile').onclick = (e) => { if (e.target.id === 'voile') reculer(); };
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ($modal.innerHTML || $viewer.innerHTML)) reculer(); });
 
 function confirmerSuppression(id) {
-  const f = S.fichiers.find((x) => x.id === id);
+  const f = S.contenu.fichiers.find((x) => x.id === id);
   if (!f) return;
-  ouvrirFenetre(`<h2 id="sheet-t">Supprimer ce fichier ?</h2><p><b>${esc(f.nom)}</b></p>
-  <p class="note">Il part dans la corbeille Drive. L'administrateur peut le récupérer pendant 30 jours.</p>
+  ouvrirFenetre(`<h2 id="sheet-t">Supprimer ce fichier ?</h2><p><b>${coupe(f.nom)}</b></p>
+  <p class="note">Il part dans la corbeille Drive. Un administrateur peut le récupérer pendant 30 jours.</p>
   <div class="actions"><button class="btn" type="button" id="s-non">Annuler</button><button class="btn noir" type="button" id="s-oui">Supprimer</button></div>`);
-  document.getElementById('s-non').onclick = fermer;
+  document.getElementById('s-non').onclick = reculer;
   document.getElementById('s-oui').onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = 'Suppression…';
     try {
       await api('supprimer', { id });
-      S.fichiers = S.fichiers.filter((x) => x.id !== id);
-      store.set('liste.' + S.chantier, S.fichiers);
-      fermer(); dessinerOnglets(); dessinerListe(); toast('Fichier supprimé.');
-    } catch (err) { fermer(); if (!err.session) toast(err.message, true); }
+      S.contenu.fichiers = S.contenu.fichiers.filter((x) => x.id !== id);
+      store.set('contenu.' + S.espace, S.contenu);
+      reculer(); toast('Fichier supprimé.');
+    } catch (err) { reculer(); if (!err.session) toast(err.message, true); }
   };
+}
+
+function confirmerSuppressionDossier(chemin) {
+  const n = S.contenu.fichiers.filter((f) => f.dossier === chemin || (f.dossier || '').startsWith(chemin + '/')).length;
+  ouvrirFenetre(`<h2 id="sheet-t">Supprimer le dossier « ${esc(dernier(chemin))} » ?</h2>
+  <p>${n ? `Il contient <b>${n} fichier${n > 1 ? 's' : ''}</b>, sous-dossiers compris.` : 'Il est vide.'}</p>
+  <p class="note">Tout part dans la corbeille Drive, récupérable 30 jours.</p>
+  <div class="actions"><button class="btn" type="button" id="s-non">Annuler</button><button class="btn noir" type="button" id="s-oui">Supprimer</button></div>`);
+  document.getElementById('s-non').onclick = reculer;
+  document.getElementById('s-oui').onclick = async (e) => {
+    e.target.disabled = true; e.target.textContent = 'Suppression…';
+    try {
+      await api('supprimerDossier', { espace: S.espace, chemin });
+      const dans = (c) => c === chemin || (c || '').startsWith(chemin + '/');
+      S.contenu.dossiers = S.contenu.dossiers.filter((c) => !dans(c));
+      S.contenu.fichiers = S.contenu.fichiers.filter((f) => !dans(f.dossier));
+      store.set('contenu.' + S.espace, S.contenu);
+      reculer(); toast('Dossier supprimé.');
+    } catch (err) { reculer(); if (!err.session) toast(err.message, true); }
+  };
+}
+
+function nouveauDossier() {
+  ouvrirFenetre(`<h2 id="sheet-t">Nouveau dossier</h2>
+  <p class="note">Dans ${esc(joindre(S.espace, S.chemin).split('/').join(' › '))}</p>
+  <label for="nd-nom">Nom du dossier</label><input id="nd-nom" type="text" autocapitalize="sentences" maxlength="80">
+  <p class="err" id="nd-err" role="alert"></p>
+  <div class="actions"><button class="btn" type="button" id="nd-non">Annuler</button><button class="btn noir" type="button" id="nd-oui">Créer</button></div>`);
+  const $nom = document.getElementById('nd-nom');
+  $nom.focus();
+  document.getElementById('nd-non').onclick = reculer;
+  const creer = async () => {
+    const nom = $nom.value.trim();
+    if (!nom) { document.getElementById('nd-err').textContent = 'Donnez un nom au dossier.'; return; }
+    const b = document.getElementById('nd-oui'); b.disabled = true; b.textContent = 'Création…';
+    try {
+      const r = await api('creerDossier', { espace: S.espace, parent: S.chemin, nom });
+      if (!S.contenu.dossiers.includes(r.chemin)) S.contenu.dossiers.push(r.chemin);
+      store.set('contenu.' + S.espace, S.contenu);
+      reculer(); toast('Dossier créé.');
+    } catch (err) {
+      if (err.session) return;
+      document.getElementById('nd-err').textContent = err.message; b.disabled = false; b.textContent = 'Créer';
+    }
+  };
+  document.getElementById('nd-oui').onclick = creer;
+  $nom.onkeydown = (e) => { if (e.key === 'Enter') creer(); };
 }
 
 // ---------- dépôt ----------
@@ -455,7 +843,6 @@ const enBase64 = (f) => new Promise((ok, ko) => {
   r.onerror = () => ko(new Error('Lecture du fichier impossible.'));
   r.readAsDataURL(f);
 });
-
 async function reduirePhoto(f) {
   if (!/^image\/(jpeg|png|webp)$/.test(f.type) || typeof createImageBitmap !== 'function') return f;
   try {
@@ -469,52 +856,51 @@ async function reduirePhoto(f) {
     return new File([b], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
   } catch (e) { return f; }
 }
+const dossierPossible = () => 'webkitdirectory' in document.createElement('input') && matchMedia('(pointer: fine)').matches;
 
-function ouvrirDepot() {
-  const P = { type: S.filtre !== 'Tous' ? S.filtre : '', items: [], envoi: false };
+function ouvrirDepot(depart) {
+  const P = { items: depart.slice(), envoi: false };
   const max = S.session.tailleMax;
-  ouvrirFenetre(`<h2 id="sheet-t">Déposer dans ${esc(S.chantier)}</h2>
-  <p class="lbl" id="lbl-type">Type de document</p>
-  <div class="chips" role="radiogroup" aria-labelledby="lbl-type" id="chips"></div>
+  const ou = joindre(S.espace, S.chemin).split('/').join(' › ');
+  ouvrirFenetre(`<h2 id="sheet-t">Déposer dans ${esc(ou)}</h2>
   <div class="choix">
     <label class="btn"><input type="file" id="in-fic" multiple hidden>Choisir des fichiers</label>
-    <label class="btn"><input type="file" id="in-photo" accept="image/*" capture="environment" hidden>Prendre une photo</label>
+    ${matchMedia('(pointer: fine)').matches ? '' : '<label class="btn"><input type="file" id="in-photo" accept="image/*" capture="environment" hidden>Prendre une photo</label>'}
+    ${dossierPossible() ? '<label class="btn"><input type="file" id="in-dos" webkitdirectory multiple hidden>Envoyer un dossier</label>' : ''}
   </div>
+  ${matchMedia('(pointer: fine)').matches ? '<p class="note">Sur ordinateur, vous pouvez aussi faire glisser des fichiers ou des dossiers dans la fenêtre.</p>' : ''}
   <ul class="sel" id="sel"></ul>
   <label class="check" id="lbl-red" hidden><input type="checkbox" id="in-red" checked>Réduire les photos avant l'envoi : plus rapide, moins de données</label>
   <p class="err" id="up-err" role="alert"></p>
   <div class="actions"><button class="btn" type="button" id="up-non">Fermer</button><button class="btn noir" type="button" id="up-oui" disabled>Envoyer</button></div>`);
-
-  const $chips = document.getElementById('chips'), $sel = document.getElementById('sel');
-  const $oui = document.getElementById('up-oui'), $err = document.getElementById('up-err');
-
+  const $sel = document.getElementById('sel'), $oui = document.getElementById('up-oui');
   function maj() {
-    $chips.innerHTML = S.session.types.map((t) =>
-      `<button type="button" class="chip" role="radio" aria-checked="${t === P.type}" data-t="${esc(t)}" ${P.envoi ? 'disabled' : ''}>${esc(t)}</button>`).join('');
-    $chips.querySelectorAll('.chip').forEach((b) => { b.onclick = () => { P.type = b.dataset.t; maj(); }; });
     $sel.innerHTML = P.items.map((it, i) => {
       const etat = it.etat === 'fait' ? 'Envoyé' : it.etat === 'envoi' ? 'Envoi en cours…' : it.etat === 'ko' ? it.msg : taille(it.f.size);
-      return `<li class="${it.etat}"><div><b>${coupe(it.f.name)}</b><small>${esc(etat)}</small></div>
-      ${!P.envoi && it.etat !== 'fait' ? `<button class="ico" type="button" data-x="${i}" aria-label="Retirer ${esc(it.f.name)}">×</button>` : ''}</li>`;
+      return `<li class="${it.etat || ''}"><div><b>${coupe(joindre(it.sous, it.f.name))}</b><small>${esc(etat)}</small></div>
+      ${!P.envoi && it.etat !== 'fait' ? `<button class="ico" type="button" data-x="${i}" aria-label="Retirer ${esc(it.f.name)}">${ICO.x}</button>` : ''}</li>`;
     }).join('');
     $sel.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { P.items.splice(+b.dataset.x, 1); maj(); }; });
     document.getElementById('lbl-red').hidden = !P.items.some((it) => /^image\//.test(it.f.type));
     const restants = P.items.filter((it) => it.etat !== 'fait').length;
-    $oui.disabled = P.envoi || !P.type || !restants;
+    $oui.disabled = P.envoi || !restants;
     $oui.textContent = P.envoi ? 'Envoi…' : P.items.some((it) => it.etat === 'ko') ? 'Réessayer' : restants > 1 ? `Envoyer (${restants})` : 'Envoyer';
-    $err.textContent = !P.type && P.items.length ? 'Choisissez d\'abord le type de document.' : '';
   }
-  function ajouter(liste) {
-    Array.from(liste).forEach((f) => P.items.push({ f, etat: 'attente' }));
-    maj();
-  }
-  document.getElementById('in-fic').onchange = (e) => { ajouter(e.target.files); e.target.value = ''; };
-  document.getElementById('in-photo').onchange = (e) => { ajouter(e.target.files); e.target.value = ''; };
-  document.getElementById('up-non').onclick = () => { if (!P.envoi) fermer(); };
-
+  P.ajouter = (liste) => { liste.forEach((x) => P.items.push({ f: x.f || x, sous: x.sous || '', etat: '' })); maj(); };
+  depotOuvert = P;
+  const brancher = (id, avecChemin) => {
+    const el = document.getElementById(id); if (!el) return;
+    el.onchange = (e) => {
+      P.ajouter(Array.from(e.target.files).map((f) => ({ f, sous: avecChemin ? parentDe(f.webkitRelativePath || '') : '' })));
+      e.target.value = '';
+    };
+  };
+  brancher('in-fic', false); brancher('in-photo', false); brancher('in-dos', true);
+  document.getElementById('up-non').onclick = () => { if (!P.envoi) reculer(); };
   $oui.onclick = async () => {
     P.envoi = true; maj();
     const reduire = document.getElementById('in-red').checked;
+    const espace = S.espace, base = S.chemin;
     let reussis = 0;
     for (const it of P.items) {
       if (it.etat === 'fait') continue;
@@ -522,8 +908,13 @@ function ouvrirDepot() {
       try {
         const f = reduire ? await reduirePhoto(it.f) : it.f;
         if (f.size > max) throw new Error('Trop lourd (' + taille(f.size) + ') : ' + taille(max) + ' maximum.');
-        const r = await api('deposer', { chantier: S.chantier, type: P.type, nom: f.name, mime: f.type, contenu: await enBase64(f) }, 300000);
-        S.fichiers.unshift(r.fichier);
+        if (!f.size) throw new Error('Fichier vide.');
+        const r = await api('deposer', { espace, dossier: joindre(base, it.sous), nom: f.name, mime: f.type, contenu: await enBase64(f) }, 300000);
+        if (S.contenu && S.espace === espace) {
+          S.contenu.fichiers.unshift(r.fichier);
+          const p = (r.fichier.dossier || '').split('/').filter(Boolean);
+          for (let i = 1; i <= p.length; i++) { const k = p.slice(0, i).join('/'); if (!S.contenu.dossiers.includes(k)) S.contenu.dossiers.push(k); }
+        }
         it.etat = 'fait'; reussis++;
       } catch (e) {
         it.etat = 'ko'; it.msg = e.message;
@@ -532,28 +923,240 @@ function ouvrirDepot() {
       maj();
     }
     P.envoi = false;
-    store.set('liste.' + S.chantier, S.fichiers);
-    dessinerOnglets(); dessinerListe();
+    if (S.contenu) store.set('contenu.' + espace, S.contenu);
+    if (reussis) store.set('vu.' + espace, Date.now());   // ses propres dépôts ne sont pas « nouveaux »
     if (P.items.every((it) => it.etat === 'fait')) {
-      fermer();
+      depotOuvert = null; reculer();
       toast(reussis > 1 ? reussis + ' fichiers déposés.' : 'Fichier déposé.');
     } else { maj(); }
   };
   maj();
 }
 
-// ---------- démarrage ----------
-window.addEventListener('popstate', () => { fermer(); if (S.vue === 'chantier' && S.session) vueChantiers(); });
+// Glisser-déposer sur ordinateur (fichiers et dossiers entiers)
+async function lireEntrees(items) {
+  const sortie = [];
+  async function parcourir(entree, chemin) {
+    if (entree.isFile) {
+      const f = await new Promise((ok, ko) => entree.file(ok, ko));
+      sortie.push({ f, sous: chemin });
+    } else if (entree.isDirectory) {
+      const lecteur = entree.createReader();
+      let lot;
+      do {
+        lot = await new Promise((ok, ko) => lecteur.readEntries(ok, ko));
+        for (const e of lot) await parcourir(e, joindre(chemin, entree.name));
+      } while (lot.length);
+    }
+  }
+  const entrees = Array.from(items).map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  for (const e of entrees) await parcourir(e, '');
+  return sortie;
+}
+let compteurGlisse = 0;
+const peutDeposerIci = () => S.vue === 'espace' && S.contenu && S.contenu.droits.deposer && !$viewer.innerHTML;
+window.addEventListener('dragenter', (e) => { if (!peutDeposerIci() || !e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return; compteurGlisse++; $zone.className = 'depot-zone on'; });
+window.addEventListener('dragleave', () => { compteurGlisse = Math.max(0, compteurGlisse - 1); if (!compteurGlisse) $zone.className = 'depot-zone'; });
+window.addEventListener('dragover', (e) => { if (peutDeposerIci()) e.preventDefault(); });
+window.addEventListener('drop', async (e) => {
+  compteurGlisse = 0; $zone.className = 'depot-zone';
+  if (!peutDeposerIci()) return;
+  e.preventDefault();
+  let liste;
+  try { liste = e.dataTransfer.items && e.dataTransfer.items[0] && e.dataTransfer.items[0].webkitGetAsEntry ? await lireEntrees(e.dataTransfer.items) : Array.from(e.dataTransfer.files).map((f) => ({ f, sous: '' })); }
+  catch (err) { liste = Array.from(e.dataTransfer.files).map((f) => ({ f, sous: '' })); }
+  if (!liste.length) return;
+  if ($modal.innerHTML) { if (depotOuvert && !depotOuvert.envoi) depotOuvert.ajouter(liste); return; }
+  ouvrirDepot(liste);
+});
+
+// ================================================================
+//  ADMINISTRATION
+// ================================================================
+async function vueAdmin(neuf) {
+  S.vue = 'admin';
+  document.body.className = '';
+  dessinerAdmin(!S.admin);
+  if (neuf || !S.admin) {
+    try { const r = await api('admin_lire'); S.admin = { personnes: r.personnes, espaces: r.espaces }; if (S.vue === 'admin') dessinerAdmin(false); }
+    catch (e) { if (!e.session) toast(e.message, true); }
+  }
+}
+function dessinerAdmin(chargement) {
+  const A = S.admin;
+  const onglet = (id, t) => `<button class="chip" role="tab" type="button" aria-selected="${S.onglet === id}" data-o="${id}">${t}</button>`;
+  let corps = '';
+  if (chargement || !A) corps = '<p class="vide">Chargement…</p>';
+  else if (S.onglet === 'personnes') {
+    const resume = (p) => p.role === 'admin' ? 'Accès à tout' : ['Général'].concat(p.espaces.map((e) => e === 'TOUS' ? 'tous les chantiers' : e)).join(' · ');
+    corps = `<button class="btn noir" type="button" id="b-ajout" style="width:100%;margin:12px 0">${ICO.plus}Ajouter une personne</button>
+    <ul class="liste">${A.personnes.map((p, i) => `<li class="fic"><button class="fic-main" type="button" data-p="${i}" style="grid-template-columns:minmax(0,1fr)">
+      <span><span class="fic-nom">${esc(p.nom)}${p.role === 'admin' ? '<span class="etiq">Admin</span>' : ''}${!p.actif ? '<span class="etiq">Inactif</span>' : ''}${p.bloque ? '<span class="etiq rouge">Bloqué</span>' : ''}</span>
+      <span class="fic-meta"><span>${esc(resume(p))}</span></span></span></button></li>`).join('')}</ul>`;
+  } else if (S.onglet === 'espaces') {
+    const lib = { 'Général': 'Toute l\'équipe', 'Chantier': 'Membres inscrits', 'Privé': 'Admins + inscrits' };
+    corps = `<button class="btn noir" type="button" id="b-ajout" style="width:100%;margin:12px 0">${ICO.plus}Créer un espace</button>
+    <ul class="liste">${A.espaces.map((e, i) => `<li class="fic"><button class="fic-main" type="button" data-e="${i}" style="grid-template-columns:minmax(0,1fr)">
+      <span><span class="fic-nom">${esc(e.nom)}<span class="etiq">${esc(e.type)}</span>${!e.actif ? '<span class="etiq">Masqué</span>' : ''}</span>
+      <span class="fic-meta"><span>${esc(lib[e.type] || '')}</span><span>${e.membres} membre${e.membres > 1 ? 's' : ''} hors admins</span></span></span></button></li>`).join('')}</ul>`;
+  } else {
+    corps = `<div style="display:grid;gap:14px;justify-items:start;margin-top:16px">
+      <p>Montrez ce QR code à la personne, ou envoyez-lui le lien. Son nom et son code se créent dans l'onglet Personnes.</p>
+      <div class="qr" role="img" aria-label="QR code de l'application">${QR_SVG}</div>
+      <p><b>${esc(CONFIG.ADRESSE_APP)}</b></p>
+      <div class="choix" style="width:100%"><button class="btn" type="button" id="b-lien">${ICO.part}Partager le lien</button><button class="btn" type="button" id="b-imp">${ICO.imp}Imprimer la fiche</button></div>
+      <ol class="note" style="padding-left:20px;margin:0"><li>Android : ouvrir le lien dans Chrome, toucher « Installer l'application ».</li><li>iPhone : ouvrir dans Safari, Partager → Sur l'écran d'accueil.</li><li>PC : ouvrir dans Chrome ou Edge, icône Installer dans la barre d'adresse.</li></ol></div>`;
+  }
+  $app.innerHTML = `
+  ${DEMO ? '<div class="bandeau">Démonstration avec des exemples — rien n\'est envoyé</div>' : ''}
+  <header class="band"><div class="head"><button class="ico" id="b-ret" aria-label="Retour">${ICO.ret}</button>
+  <div class="titre"><h1>Administration</h1><p>Équipe, espaces et invitations</p></div><button class="ico" id="b-maj" aria-label="Actualiser">${ICO.maj}</button></div></header>
+  <nav class="onglets" role="tablist">${onglet('personnes', 'Personnes')}${onglet('espaces', 'Espaces')}${onglet('inviter', 'Inviter')}</nav>
+  <main class="wrap" style="padding-top:4px">${corps}</main>`;
+  document.getElementById('b-ret').onclick = reculer;
+  document.getElementById('b-maj').onclick = () => vueAdmin(true);
+  $app.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => { S.onglet = b.dataset.o; pile[profondeur] = { vue: 'admin', onglet: S.onglet }; dessinerAdmin(false); }; });
+  const ba = document.getElementById('b-ajout');
+  if (ba) ba.onclick = () => (S.onglet === 'personnes' ? formPersonne(null) : formEspace(null));
+  $app.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => formPersonne(A.personnes[+b.dataset.p]); });
+  $app.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => formEspace(A.espaces[+b.dataset.e]); });
+  const bl = document.getElementById('b-lien'); if (bl) bl.onclick = partagerLien;
+  const bi = document.getElementById('b-imp'); if (bi) bi.onclick = imprimerFiche;
+}
+
+async function partagerLien() {
+  const texte = `${CONFIG.NOM_APP} — documents de chantier ${CONFIG.ENTREPRISE}. Ouvrez ce lien, touchez « Installer », puis connectez-vous avec le nom et le code reçus : ${CONFIG.ADRESSE_APP}`;
+  try {
+    if (navigator.share) { await navigator.share({ title: CONFIG.NOM_APP, text: texte }); return; }
+    await navigator.clipboard.writeText(texte); toast('Lien copié : collez-le dans WhatsApp.');
+  } catch (e) { if (e.name !== 'AbortError') toast('Copiez ce lien : ' + CONFIG.ADRESSE_APP); }
+}
+function imprimerFiche() {
+  document.getElementById('impression').innerHTML = `
+    <h1>${esc(CONFIG.NOM_APP)}</h1><p>${esc(CONFIG.ENTREPRISE)} · documents de chantier</p>
+    <div class="qr">${QR_SVG}</div>
+    <p><b>${esc(CONFIG.ADRESSE_APP)}</b></p>
+    <h3>Installer l'application</h3>
+    <ol><li><b>Android</b> : scannez le QR code avec l'appareil photo, ouvrez le lien dans Chrome, touchez « Installer l'application ».</li>
+    <li><b>iPhone</b> : scannez, ouvrez dans Safari, touchez Partager puis « Sur l'écran d'accueil ».</li>
+    <li><b>PC</b> : ouvrez l'adresse dans Chrome ou Edge, cliquez sur l'icône Installer dans la barre d'adresse.</li></ol>
+    <h3>Se connecter</h3><p>Votre nom et votre code à 4 chiffres vous sont remis par un administrateur. Ne les communiquez à personne.</p>`;
+  try { window.print(); } catch (e) { toast("Impression impossible ici : utilisez l'application installée.", true); }
+}
+
+function formPersonne(p) {
+  const espaces = (S.admin.espaces || []).filter((e) => e.type !== 'Général');
+  const R = { role: p ? p.role : 'membre' };
+  const coche = (nom) => p && p.espaces.some((x) => norm(x) === norm(nom));
+  const groupe = (type, titre) => {
+    const l = espaces.filter((e) => e.type === type);
+    return l.length ? `<p class="note" style="margin-top:6px">${titre}</p>` + l.map((e) => `<label class="check"><input type="checkbox" class="p-esp" value="${esc(e.nom)}" ${coche(e.nom) ? 'checked' : ''}>${esc(e.nom)}${!e.actif ? ' (masqué)' : ''}</label>`).join('') : '';
+  };
+  ouvrirFenetre(`<h2 id="sheet-t">${p ? 'Modifier ' + esc(p.nom) : 'Ajouter une personne'}</h2>
+  <label for="p-nom">Nom (celui qu'elle tapera pour se connecter)</label><input id="p-nom" type="text" autocapitalize="words" value="${esc(p ? p.nom : '')}">
+  <label for="p-code">Code à 4 chiffres</label>
+  <div class="ligne"><input id="p-code" type="tel" inputmode="numeric" maxlength="4" value="${esc(p ? p.code : '')}"><button class="btn" type="button" id="p-gen">Générer</button></div>
+  <p class="lbl">Rôle</p>
+  <div class="chips" role="radiogroup"><button type="button" class="chip" role="radio" data-r="membre">Membre</button><button type="button" class="chip" role="radio" data-r="admin">Administrateur</button></div>
+  <div id="p-esp" class="cases"><p class="lbl">Espaces</p><p class="note">L'espace Général est ouvert à tous.</p>
+  <label class="check"><input type="checkbox" class="p-esp" value="TOUS" ${coche('TOUS') ? 'checked' : ''}>Tous les chantiers (actuels et futurs)</label>
+  ${groupe('Chantier', 'Chantiers')}${groupe('Privé', 'Privés')}</div>
+  <p class="note" id="p-admin-note" hidden>Un administrateur voit tous les espaces et gère l'équipe.</p>
+  <label class="check"><input type="checkbox" id="p-actif" ${!p || p.actif ? 'checked' : ''}>Peut se connecter</label>
+  ${p && p.bloque ? `<button class="btn" type="button" id="p-debloq">Débloquer (bloqué après 5 codes faux)</button>` : ''}
+  <p class="err" id="p-err" role="alert"></p>
+  <div class="actions"><button class="btn" type="button" id="p-non">Annuler</button><button class="btn noir" type="button" id="p-oui">Enregistrer</button></div>`);
+  const majRole = () => {
+    document.querySelectorAll('[data-r]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.r === R.role)));
+    document.getElementById('p-esp').hidden = R.role === 'admin';
+    document.getElementById('p-admin-note').hidden = R.role !== 'admin';
+  };
+  document.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { R.role = b.dataset.r; majRole(); }; });
+  majRole();
+  document.getElementById('p-gen').onclick = () => {
+    const a = new Uint32Array(1); crypto.getRandomValues(a);
+    document.getElementById('p-code').value = String(a[0] % 10000).padStart(4, '0');
+  };
+  document.getElementById('p-non').onclick = reculer;
+  const bd = document.getElementById('p-debloq');
+  if (bd) bd.onclick = async () => {
+    bd.disabled = true;
+    try { await api('admin_debloquer', { nom: p.nom }); p.bloque = false; bd.remove(); toast(p.nom + ' est débloqué.'); }
+    catch (e) { bd.disabled = false; if (!e.session) toast(e.message, true); }
+  };
+  document.getElementById('p-oui').onclick = async (e) => {
+    const personne = {
+      ancienNom: p ? p.nom : '', nom: document.getElementById('p-nom').value.trim(),
+      code: document.getElementById('p-code').value.trim(), role: R.role,
+      espaces: R.role === 'admin' ? [] : Array.from(document.querySelectorAll('.p-esp:checked')).map((c) => c.value),
+      actif: document.getElementById('p-actif').checked,
+    };
+    const $err = document.getElementById('p-err');
+    if (!personne.nom) { $err.textContent = 'Le nom est obligatoire.'; return; }
+    if (!/^\d{4}$/.test(personne.code)) { $err.textContent = 'Le code doit faire exactement 4 chiffres.'; return; }
+    e.target.disabled = true; e.target.textContent = 'Enregistrement…';
+    try {
+      await api('admin_personne', { personne });
+      const r = await api('admin_lire'); S.admin = { personnes: r.personnes, espaces: r.espaces };
+      reculer();
+      toast(`Enregistré. Donnez à ${personne.nom} son code : ${personne.code}`);
+    } catch (err) {
+      if (err.session) return;
+      $err.textContent = err.message; e.target.disabled = false; e.target.textContent = 'Enregistrer';
+    }
+  };
+}
+
+function formEspace(es) {
+  const T = { type: es ? es.type : 'Chantier' };
+  const desc = { 'Chantier': 'Pour un site. Créé avec les dossiers Plans, Planning, Magasin, Photos, Rapports, Autres.', 'Privé': 'Visible des admins et des personnes que vous cochez dans leur fiche.', 'Général': 'Ouvert à toute l\'équipe en lecture ; seuls les admins y déposent.' };
+  ouvrirFenetre(`<h2 id="sheet-t">${es ? esc(es.nom) : 'Créer un espace'}</h2>
+  <label for="e-nom">Nom</label><input id="e-nom" type="text" autocapitalize="characters" maxlength="80" value="${esc(es ? es.nom : '')}" ${es ? 'readonly' : ''}>
+  ${es ? '<p class="note">Le nom d\'un espace ne peut pas être changé.</p>' : ''}
+  <p class="lbl">Type</p>
+  <div class="chips" role="radiogroup">${['Chantier', 'Privé', 'Général'].map((t) => `<button type="button" class="chip" role="radio" data-t="${t}">${t}</button>`).join('')}</div>
+  <p class="note" id="e-desc"></p>
+  <label class="check"><input type="checkbox" id="e-actif" ${!es || es.actif ? 'checked' : ''}>Visible dans l'application</label>
+  <p class="note">Pour donner accès à quelqu'un, ouvrez sa fiche dans l'onglet Personnes et cochez cet espace.</p>
+  <p class="err" id="e-err" role="alert"></p>
+  <div class="actions"><button class="btn" type="button" id="e-non">Annuler</button><button class="btn noir" type="button" id="e-oui">${es ? 'Enregistrer' : 'Créer'}</button></div>`);
+  const majType = () => {
+    document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.t === T.type)));
+    document.getElementById('e-desc').textContent = desc[T.type];
+  };
+  document.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { T.type = b.dataset.t; majType(); }; });
+  majType();
+  document.getElementById('e-non').onclick = reculer;
+  document.getElementById('e-oui').onclick = async (e) => {
+    const espaceInfo = { ancienNom: es ? es.nom : '', nom: document.getElementById('e-nom').value.trim(), type: T.type, actif: document.getElementById('e-actif').checked };
+    const $err = document.getElementById('e-err');
+    if (!espaceInfo.nom) { $err.textContent = 'Le nom est obligatoire.'; return; }
+    e.target.disabled = true;
+    try {
+      await api('admin_espace', { espaceInfo });
+      const r = await api('admin_lire'); S.admin = { personnes: r.personnes, espaces: r.espaces };
+      store.del('espaces');
+      reculer(); toast(es ? 'Espace enregistré.' : 'Espace créé.');
+    } catch (err) {
+      if (err.session) return;
+      $err.textContent = err.message; e.target.disabled = false;
+    }
+  };
+}
+
+// ================================================================
+//  DÉMARRAGE
+// ================================================================
 window.addEventListener('offline', () => toast('Pas de connexion internet. La dernière liste chargée reste affichée.', true));
 window.addEventListener('online', () => toast('Connexion rétablie.'));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && S.vue === 'chantier' && Date.now() - S.majA > 60000) rafraichir();
+  if (document.visibilityState === 'visible' && S.vue === 'espace' && Date.now() - S.majA > 60000) rafraichir();
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !DEMO) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-if (location.hash === '#chantier') history.replaceState(null, '', location.pathname + location.search);
-if (S.session) vueChantiers(); else vueConnexion();
+try { history.replaceState({ yhg: 0 }, ''); } catch (e) {}
+if (S.session) vueEspaces(); else vueConnexion();
 }
 </script>
 </body>
