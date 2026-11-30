@@ -1,7 +1,7 @@
 // Garde l'application elle-même sur le téléphone : elle s'ouvre même avec un réseau faible.
 // Les documents, eux, passent toujours par le serveur.
 // Après chaque modification de index.html, augmentez le numéro de VERSION.
-const VERSION = 'yhg-v2';
+const VERSION = 'yhg-v3';
 const FICHIERS = [
   './',
   './index.html',
